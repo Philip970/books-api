@@ -26,6 +26,13 @@ class BookSerializer(ModelSerializer):
             raise serializers.ValidationError("L'ISBN est requis.")
         return s
 
+    def validate_pages(self, value: int) -> int:
+        if value < 10:
+            raise serializers.ValidationError(
+                "Le nombre de pages doit etre superieur a 10"
+            )
+        return value
+
 
 class CategorySerializer(ModelSerializer):
     books = BookSerializer(many=True, read_only=True)
