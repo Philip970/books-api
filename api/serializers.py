@@ -2,7 +2,7 @@ import re
 from rest_framework import serializers
 from rest_framework.serializers import ModelSerializer
 from rest_framework.validators import UniqueValidator
-from .models import Book
+from .models import Book, Category
 
 
 class BookSerializer(ModelSerializer):
@@ -25,3 +25,15 @@ class BookSerializer(ModelSerializer):
         if not s:
             raise serializers.ValidationError("L'ISBN est requis.")
         return s
+
+
+class CategorySerializer(ModelSerializer):
+    books = BookSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Category
+        fields = [
+            "id",
+            "name",
+            "books",
+        ]

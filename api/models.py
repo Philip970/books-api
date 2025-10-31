@@ -44,6 +44,9 @@ def validate_isbn(value: str):
 
 
 class Book(models.Model):
+    category = models.ForeignKey(
+        "Category", on_delete=models.SET_NULL, null=True, related_name="books"
+    )
     title = models.CharField(max_length=255)
     author = models.CharField(max_length=255)
     published_date = models.DateField(validators=[MaxValueValidator(date.today)])
@@ -55,6 +58,13 @@ class Book(models.Model):
         },
     )
     pages = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.name
 
 
 """ 
