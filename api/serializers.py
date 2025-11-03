@@ -1,11 +1,25 @@
 import re
+from django.db.models import Avg
 from rest_framework import serializers
 from rest_framework.serializers import ModelSerializer
 from rest_framework.validators import UniqueValidator
-from .models import Book, Category
+from .models import Book, Category, Review
 
 
 class BookSerializer(ModelSerializer):
+    class Meta:
+        model = Book
+        fields = [
+            "id",
+            "title",
+            "author",
+            "published_date",
+            "isbn",
+            "pages",
+            "rating",
+            "category",
+        ]
+
     isbn = serializers.CharField(
         validators=[
             UniqueValidator(
@@ -15,9 +29,12 @@ class BookSerializer(ModelSerializer):
         ],
     )
 
-    class Meta:
-        model = Book
-        fields = "__all__"
+    rating = serializers.SerializerMethodField(method_name="calculate_rating")
+
+    def calculate_rating(self, book: Book):
+        data = book.reviews.aggregate(avg=Avg("rating"))
+        avg = data.get("avg")
+        return round(avg, 2) if avg is not None else 0
 
     def validate_isbn(self, value: str) -> str:
         # Normalise: retirer espaces et tirets afin de stocker une forme canonique
@@ -44,3 +61,13 @@ class CategorySerializer(ModelSerializer):
             "name",
             "books",
         ]
+
+
+class ReviewSerializer(ModelSerializer):
+    class Meta:
+        model = Review
+        fields = ["id", "rating", "text"]
+
+    def create(self, validated_data):
+        book_id = self.context["book_id"]
+        return Review.objects.create(book_id=book_id, **validated_data)

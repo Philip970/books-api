@@ -59,12 +59,23 @@ class Book(models.Model):
     )
     pages = models.PositiveIntegerField(validators=[MinValueValidator(1)])
 
+    def __str__(self):
+        return f"{self.title} ({self.author})"
+
 
 class Category(models.Model):
     name = models.CharField(max_length=255)
 
     def __str__(self):
-        return self.name
+        return f"{self.name}"
+
+
+class Review(models.Model):
+    book = models.ForeignKey("Book", on_delete=models.CASCADE, related_name="reviews")
+    rating = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    text = models.TextField(null=True, blank=True)
 
 
 """ 
